@@ -11,7 +11,7 @@ const rows = list => `<dl>${list.map(([name,value])=>`<div><dt>${e(name)}</dt><d
 const tags = items => `<div class="tags">${items.map(x=>`<span>${e(x)}</span>`).join('')}</div>`;
 let profile, projects, filter='전체', activeProject;
 const artIds = new Set(['ship','crime-scene','playmate','escape-home','resident-103','kamp','lol-churn','safe']);
-const cover = p => `<img class="cover" src="${p.captures?.length?e(p.captures[0]):'assets/'+(artIds.has(p.id)?p.id:'hero')+'.svg'}" alt="">`;
+const cover = p => `<img class="cover" src="assets/${artIds.has(p.id)?p.id:'hero'}.svg" alt="">`;
 function list(){
   const categories = ['전체',...new Set(projects.flatMap(p=>p.cats).filter(x=>x!=='전체'))];
   const items = projects.filter(p=>filter==='전체'||p.cats.includes(filter));
@@ -21,7 +21,7 @@ function list(){
     <div class="poster">${cover(p)}</div>
     <div class="cardcopy"><div class="meta">${e(p.kind)}${p.progress?' · 개발 중':''}</div>
       <h3>${e(p.name)}${arrow(-45)}</h3>
-      <p>${e(p.desc)}</p>
+      <div class="owner">담당 · ${e(p.role)}</div><p>${e(p.desc)}</p>
       <div class="metric"><b>${e(p.metric)}</b> ${e(p.metricLabel)}</div>
       ${tags(p.stack.slice(0,4))}
     </div></a>`).join('');
@@ -36,15 +36,24 @@ function home(){
     <img class="heroart" src="assets/hero.svg" alt="코드가 열린 노트북에 데이터베이스와 분석 그래프가 연결된 그림">
   </div></section>
   <div class="wrap">
+    <section id="experience" class="homeSection">
+      <h2>학력·경력</h2>
+      <div class="bio">
+        <ol class="timeline">${profile.experience.map(([name,info],i)=>{
+          const [date,body]=info.includes('|')?info.split('|') : ['',info];
+          return `<li><div><h3>${e(name)}</h3><span>${e(date.trim())}</span></div>
+            <p>${e(body.trim())}${i===0?`<b>학점 ${e(profile.gpa)}</b>`:''}</p></li>`;
+        }).join('')}</ol>
+        <div class="certs"><h3>자격증</h3>${rows(profile.certifications)}
+          ${profile.learning.length?`<h3>준비 중인 자격증</h3>${rows(profile.learning)}`:''}</div>
+      </div>
+    </section>
     <section id="projects" class="homeSection"><div class="bar"><h2>프로젝트 <sup id="count" aria-live="polite"></sup></h2>
     <div id="filters" role="group" aria-label="프로젝트 분야"></div></div><div id="cards"></div></section>
     <section id="skills" class="homeSection"><h2>기술 스택</h2>
     <p class="sub">기술을 선택한 이유와 적용 사례를 프로젝트별로 정리했습니다.</p>
     <div class="skills">${projects.map(p=>`<details><summary>${e(p.name)}</summary>${rows(p.techUsage)}<a class="textlink" href="#project/${p.id}/architecture">구성도와 ERD 보기 ${arrow()}</a></details>`).join('')}</div>
     <details><summary>분야별 기술 목록</summary>${rows(profile.skills)}</details></section>
-    <section id="experience" class="homeSection"><h2>경험·교육</h2>
-    <div class="bio"><div>${rows(profile.experience)}</div><div><h3>학점 <span>${e(profile.gpa)}</span></h3>
-    ${rows(profile.certifications)}${profile.learning.length?`<h3>학습 이력</h3>${rows(profile.learning)}`:''}</div></div></section>
   </div>`;
   list();
 }
@@ -77,7 +86,7 @@ function chart([title,...data]){
 }
 
 // Keep the editable routes as the single source of truth for the network.
-function network(paths){
+function network(paths,focus=[]){
   const nodes=new Map();
   for(const row of paths) row.forEach((name,i)=>{
     if(!nodes.has(name)) nodes.set(name,{name,depth:0,inputs:new Set(),outputs:new Set()});
@@ -118,7 +127,7 @@ function network(paths){
       if(len&&len+w>126){lines.push('');len=0}
       lines[lines.length-1]+=(len?' ':'')+word;len+=w+5;
     }
-    const dark=n.depth===0;
+    const dark=focus.length?focus.includes(n.name):n.depth===0;
     return `<g transform="translate(${n.x},${n.y})"><rect x="-71" y="-30" width="${box}" height="60" rx="9" fill="${dark?'#2558db':n.outputs.size?'white':'#dfebff'}" stroke="${dark?'#2558db':'#a7bff4'}"/>${lines.map((s,i)=>`<text text-anchor="middle" y="${5+16*(i-(lines.length-1)/2)}" font-size="13" font-weight="650" fill="${dark?'white':'#17386a'}">${e(s)}</text>`).join('')}</g>`;
   }).join('');
   return `<svg class="network" viewBox="0 0 ${width} ${height}" width="${width}" role="img" aria-label="${e(paths.map(x=>x.join(' → ')).join(', '))}"><defs><marker id="tip" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#7291ce"/></marker></defs>${edges}${labels}</svg>`;
@@ -127,11 +136,32 @@ function flow(paths){
   return paths.map(path=>`<ol class="flow">${path.map(n=>`<li>${e(n)}</li>`).join('')}</ol>`).join('');
 }
 function erd(p){
-  return `<div class="erd">${p.entities.map((ent,i)=>{
-    const [name,...fields]=ent.split('|');
-    return `${i?`<span class="join">${e(p.relations[i-1])}</span>`:''}<div class="entity"><b>${e(name)}</b>${fields.map(f=>`<div>${e(f).replace(/^(PK\/FK|PK|FK) /,'<strong>$1</strong> ')}</div>`).join('')}</div>`
-  }).join('')}</div>`;
+  const links=p.links??(p.relations||[]).map((s,i)=>[i+1,i+2,s,'']);
+  const data=p.entities.map(x=>x.split('|'));
+  const w=269,h=46+Math.max(...data.map(a=>a.length-1))*31;
+  const cols=Math.min(3,data.length),width=cols*(w+84)-80,height=Math.ceil(data.length/cols)*(h+64)-60;
+  const pos=i=>[2+(i%cols)*(w+84),2+Math.floor(i/cols)*(h+64)];
+  const edges=links.map(([from,to,type])=>{
+    const [x,y]=pos(from-1),[a,b]=pos(to-1);
+    const dx=Math.sign(a-x),dy=Math.sign(b-y);
+    const start=x+w/2+dx*(dy?w/4:w/2),end=a+w/2-dx*(dy?w/4:w/2);
+    const top=y+h/2+dy*h/2,bottom=b+h/2-dy*h/2;
+    const mid=(top+bottom)/2;
+    return `<g class="edge"><path marker-end="url(#tipDb)" d="M${start} ${top} V${mid} H${end}${dy?' V'+bottom:''}" stroke="#688bc6" stroke-width="2" fill="none" ${p.physical?'':'stroke-dasharray="5 4"'}/>
+      <g transform="translate(${(start+end)/2},${mid})"><rect x="-30" y="-13" width="60" height="26" rx="13" fill="white" stroke="#aabfe4"/><text text-anchor="middle" y="5" fill="#224d9b" font-size="14" font-weight="700">${e(type)}</text></g></g>`;
+  }).join('');
+  const tables=data.map(([name,...fields],i)=>{
+    const [x,y]=pos(i);
+    return `<g class="entity" transform="translate(${x},${y})">
+      <rect width="${w}" height="${h}" rx="9" stroke="#b0c5e9" fill="#fff"/>
+      <path d="M0 40 V9 Q0 0 9 0 H${w-9} Q${w} 0 ${w} 9 V40 Z" fill="#204683"/>
+      <text x="12" y="26" font-size="15" font-weight="650" fill="white"><tspan fill="#abcaff">${i+1}</tspan>　${e(name)}</text>
+      ${fields.map((s,j)=>`<text x="14" y="${63+j*31}" font-size="15" fill="#203856">${e(s).replace(/^(PK\/FK|PK|FK|KEY|ID) /,'<tspan font-weight="750" fill="#2459d9">$1　</tspan>')}</text>`).join('')}
+    </g>`;
+  }).join('');
+  return `<svg class="dbboard" viewBox="0 0 ${width} ${height}" role="img" aria-label="${e(p.entities.join(', '))}"><defs><marker id="tipDb" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#688bc6"/></marker></defs>${edges}${tables}</svg>`;
 }
+
 function figure(title,body,note){
   return `<figure class="diagram"><figcaption>${title}<button class="zoom">확대 ${arrow(-45)}</button></figcaption><div class="drawing">${body}</div><small>${e(note)}</small></figure>`;
 }
@@ -143,9 +173,11 @@ function evidence(p){
 function detail(p){
   const path='#project/'+p.id;
   const section=(id,title,body)=>`<section class="block" id="${id}"><h2>${title}</h2>${body}</section>`;
-  const ref=p.extra?.length||p.screen.refs.length||p.live||p.captures?.length;
+  const ref=p.extra?.length||p.screen.refs.length||p.live;
   const secs=[['overview','개요'],['results','평가 결과'],['architecture','시스템·ERD'],['technology','기술 선택'],['contribution','구현 과정'],['trouble','문제 해결']];
-  if(ref) secs.push(['screens','관련 자료']);
+  const galleryTitle=p.id==='ship'?'대회 기록':p.id==='kamp'?'발표 자료':'서비스 화면';
+  if(p.captures?.length) secs.splice(1,0,['screens',galleryTitle]);
+  if(ref) secs.push(['evidence','관련 자료']);
   const dates=p.startDate?[p.startDate,p.ongoing?'진행 중':p.endDate].filter(Boolean).join(' – '):p.period;
   const scores=p.publicScore?[[p.metric,p.metricLabel],[p.publicScore,'Public'],[p.privateScore,'Private']]:[[p.metric,p.metricLabel]];
   main.innerHTML=`<div class="wrap detail">
@@ -154,40 +186,43 @@ function detail(p){
     <p>${e(p.goal)}</p><div class="actions">${link(p.repo,'GitHub 소스','btn primary')}${link(p.live,'서비스 주소','btn')}${p.extra?.[0]&&!p.live?link(p.extra[0][1],p.extra[0][0],'btn'):''}</div></div>
     ${cover(p)}</div>
     <div class="facts"><div><span>담당 역할</span><b>${e(p.role)}</b></div>${p.publicScore?`<div><span>최종 순위</span><b>${e(p.metric)}</b></div><div><span>리더보드</span><b>Public ${e(p.publicScore)} · Private ${e(p.privateScore)}</b></div>`:`<div><span>구성</span><b>${e(p.team)}</b></div><div><span>주요 기록</span><b>${e(dates)}</b></div>`}</div>
+    ${p.personal?`<div class="ownership"><b>내가 맡은 일</b><div><p>${e(p.personal)}</p>${p.context?`<p>${e(p.context)}</p>`:''}</div></div>`:''}
     <div class="tabs">${secs.map(([id,title])=>`<a href="${path}/${id}">${title}</a>`).join('')}</div>
     <div class="read">
+    ${p.captures?.length?section('screens',galleryTitle,`<p>${e(p.screen.note)}</p>
+      <div id="captures" class="${p.id==='ship'?'records':p.id==='kamp'?'slides':''}">${p.captures.map((src,i)=>`
+        <figure class="shot"><div class="drawing"><button class="openShot" aria-label="${e(p.screenCaptions[i])} 확대"><img src="${e(src)}" alt="${e(p.screenCaptions[i])}"></button></div>
+        <figcaption>${e(p.screenCaptions[i])}<button class="zoom">확대 ${arrow(-45)}</button></figcaption></figure>`).join('')}</div>`):''}
     ${section('results','평가 결과',`<div class="scores">${scores.map(([x,y])=>`<div><strong>${e(x)}</strong><span>${e(y)}</span></div>`).join('')}</div>
       ${p.question?`<h3>${e(p.question)}</h3><p>${e(p.insight)}</p>`:''}
       ${p.id==='ship'?scoreLab():p.chart?.length?chart(p.chart):''}
       <ul>${p.result.map(item=>`<li>${e(item)}</li>`).join('')}</ul>
       <aside id="operation"><b>검증 범위와 한계</b><p>${e(p.operation)}</p></aside>`)}
     ${section('architecture','시스템 구성과 아키텍처',
-      figure('시스템 구성도',network(p.architecture),p.diagramNote)+
+      figure('시스템 구성도',network(p.architecture,p.focus),(p.focus?.length?'진한 파란색은 제가 직접 맡은 영역입니다. ':'')+p.diagramNote)+
       (p.layers?.length?`<h3>구성 요소별 역할</h3><ol class="layers">${p.layers.map(([name,tech,role])=>`<li><b>${e(name)}</b><span>${e(tech)}</span><p>${e(role)}</p></li>`).join('')}</ol>`:'')+
       `<div id="process"><h3>처리 순서</h3>${flow(p.process)}</div>`+
-      (p.entities?.length?figure('ERD · 데이터 관계도',erd(p),p.erdNote+' PK는 기본키, FK는 참조 키이며 N은 여러 건을 뜻합니다.'):'')
+      (p.entities?.length?figure(p.physical?'ERD · 데이터베이스 구조':'데이터 관계도 · 논리 구조',erd(p),p.erdNote+(p.physical?' PK는 기본키, FK는 외래키입니다. 1:N은 일대다, 1:0..1은 한 건에 최대 한 건까지 연결된다는 뜻입니다.':''))+
+      `<div class="relations">${(p.links||[]).map(([from,to,type,note])=>`<div><b>${from} → ${to} <span>${e(type)}</span></b><p>${e(note)}</p></div>`).join('')}</div>`:'')+
+      (p.source?.length?`<details class="codeRefs"><summary>구현 근거 · 코드와 데이터 출처</summary>${p.source.map(s=>`<code>${e(s)}</code>`).join('')}</details>`:'')
     )}
     ${section('technology','기술 선택 이유',tags(p.stack)+rows(p.techUsage))}
     ${section('contribution','구현 과정',rows(p.work)+`<div id="capability">${tags(p.skills)}</div>`)}
     ${section('trouble','문제 해결',p.troubles.map(([title,cause,action,result],i)=>`<details ${i?'':'open'}><summary>${e(title)}</summary>${rows([['원인',cause],['접근',action],['결과',result]])}</details>`).join(''))}
-    ${ref?section('screens','관련 자료',`<div id="evidence">${evidence(p)}</div><div id="captures"></div>${p.live?`<button class="btn" id="embed">서비스 미리보기 열기</button><div id="frame"></div>`:''}`):''}
+    ${ref?section('evidence','관련 자료',`<div>${evidence(p)}</div>${p.live?`<button class="btn" id="embed">서비스 미리보기 열기</button><div id="frame"></div>`:''}`):''}
     <a class="btn" href="#projects">${arrow(180)} 프로젝트 목록</a>
     </div></div>`;
   if($('#weight')){weigh();$('#weight').oninput=weigh;$('.reset').onclick=()=>{$('#weight').value=70;weigh()}}
-  if(p.captures?.length)$('#captures').textContent=p.screen.note;
+
   if($('#embed')) $('#embed').onclick=()=>{
     const box=$('#frame');
     box.innerHTML=box.childElementCount?'':`<p>삽입을 허용하지 않는 경우 새 탭에서 확인하세요. ${link(p.live,'사이트 열기','textlink')}</p><iframe src="${e(safeURL(p.live))}" title="${e(p.name)}" sandbox="allow-scripts allow-forms" referrerpolicy="no-referrer"></iframe>`;
     $('#embed').textContent=box.childElementCount?'미리보기 닫기':'서비스 미리보기 열기';
   };
-  (p.captures||[]).forEach((src,i)=>{
-    if(!/^screenshots\/[a-z0-9-]+\/\d\d\.png$/.test(src))return;
-    $('#captures').insertAdjacentHTML('beforeend',figure(e(p.screenCaptions[i]),`<img src="${e(src)}" alt="${e(p.screenCaptions[i])}">`,''));
-  });
 }
 function currentNav(){
-  const ids=activeProject?['projects']:['home','projects','skills','experience'];
-  const current=!activeProject && scrollY+innerHeight>=document.documentElement.scrollHeight-2?'experience':ids.filter(id=>document.getElementById(id)?.getBoundingClientRect().top<=145).pop()||ids[0];
+  const ids=activeProject?['projects']:['home','experience','projects','skills'];
+  const current=!activeProject && scrollY+innerHeight>=document.documentElement.scrollHeight-2?'skills':ids.filter(id=>document.getElementById(id)?.getBoundingClientRect().top<=145).pop()||ids[0];
   document.querySelectorAll('nav a').forEach(a=>a.toggleAttribute('data-current',a.hash==='#'+current));
   if(activeProject){
     const tabs=[...document.querySelectorAll('.tabs a')];
@@ -205,7 +240,7 @@ function route(){
   if(p && p!==was) detail(p);
   if(!p && !$('#home')) home();
   document.title=`${p?p.name+' | ':''}${profile.name} · ${profile.role}`;
-  const target=document.getElementById(p?(part==='demo'?'screens':part):page);
+  const target=document.getElementById(p?(['screens','demo'].includes(part)?(p.captures?.length?'screens':'evidence'):part):page);
   if(target) target.scrollIntoView({behavior:'instant'});
   else window.scrollTo({top:0,behavior:'instant'});
   currentNav();
@@ -217,16 +252,16 @@ main.addEventListener('click',event=>{
     filter=btn.dataset.filter;list();
     $('#filters [aria-pressed=true]').focus({preventScroll:true});
   }
-  if(btn.matches('.zoom')){
+  if(btn.matches('.zoom,.openShot')){
     const clone=btn.closest('figure').querySelector('.drawing').cloneNode(true);
     const svg=clone.querySelector('svg');
-    if(svg)svg.innerHTML=svg.innerHTML.replaceAll('tip','zoomTip');
+    if(svg)svg.innerHTML=svg.innerHTML.replaceAll('id="tip','id="zoomTip').replaceAll('url(#tip','url(#zoomTip');
     $('dialog > div').replaceChildren(clone);
     dialog.showModal();
   }
 });
 dialog.onclose=()=>{if(!dialog.open) dialog.querySelector("div").replaceChildren()};
-dialog.onclick=event=>{if(event.target===dialog)dialog.close()};
+dialog.onclick=event=>{if(event.target===dialog||event.target.closest('.openShot'))dialog.close()};
 (async()=>{
   try{
     ({profile,projects}=await loadData('data/portfolio.json',preview));
@@ -241,7 +276,7 @@ dialog.onclick=event=>{if(event.target===dialog)dialog.close()};
     window.addEventListener('hashchange',route);
     window.addEventListener('scroll',currentNav,{passive:true});
     matchMedia('(max-width:760px)').addEventListener('change',()=>{
-      if(activeProject)$('#architecture .drawing').innerHTML=network(activeProject.architecture);
+      if(activeProject)$('#architecture .drawing').innerHTML=network(activeProject.architecture,activeProject.focus);
     });
   }catch(error){main.textContent='페이지를 표시할 수 없습니다. '+error.message}
 })();

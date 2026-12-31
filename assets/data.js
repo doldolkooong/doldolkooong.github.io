@@ -23,11 +23,13 @@ function validateData(d){
   if(!obj(p.screen)||!str(p.screen.note)||!rows(p.screen.refs,2))throw Error(p.id+' 화면 자료 오류');
   for(const u of [p.repo,p.live,p.unverifiedRepo,...p.screen.refs.map(r=>r[1]),...(p.extra||[]).map(r=>r[1])])if(u&&!safeURL(u))throw Error(p.id+' 링크는 HTTP(S) 주소만 허용합니다.');
   if(p.extra&&!rows(p.extra,3))throw Error(p.id+' 추가 자료 오류');
-  for(const k of ['question','insight','erdNote','publicScore','privateScore'])if(p[k]!=null&&!str(p[k]))throw Error(p.id+' 텍스트 필드 오류 '+k);
-  for(const k of ['captures','entities','relations','chart'])if(p[k]!=null&&!strings(p[k]))throw Error(p.id+' 목록 오류 '+k);
+  for(const k of ['question','insight','erdNote','publicScore','privateScore','personal','context'])if(p[k]!=null&&!str(p[k]))throw Error(p.id+' 텍스트 필드 오류 '+k);
+  for(const k of ['captures','entities','relations','chart','source','focus'])if(p[k]!=null&&!strings(p[k]))throw Error(p.id+' 목록 오류 '+k);
   if(p.layers&&!rows(p.layers,3))throw Error(p.id+' 구성 요소 입력 오류');
-  if(p.entities?.length&&p.entities.length!==p.relations?.length+1)throw Error(p.id+' ERD 관계 수는 엔티티 수보다 하나 적어야 합니다.');
-  if(p.captures?.some(path=>!path.startsWith('screenshots/'+p.id+'/')||!/^screenshots\/[a-z0-9-]+\/\d\d\.png$/.test(path)))throw Error(p.id+' 화면 경로 오류');
+  if(p.links!=null&&(!rows(p.links,4)||p.links.some(([a,b,label])=>a===b||!label.trim()||[a,b].some(i=>!/^[1-9][0-9]*$/.test(i)||!p.entities?.[Number(i)-1]))))throw Error(p.id+' ERD 연결 번호와 관계를 확인하세요.');
+  if(p.physical!=null&&typeof p.physical!=='boolean')throw Error(p.id+' ERD 형식 오류');
+  if(p.captures?.length>p.screenCaptions.length)throw Error(p.id+' 화면별 설명을 입력하세요.');
+  if(p.captures?.some(path=>!path.startsWith('screenshots/'+p.id+'/')||!/^screenshots\/[a-z0-9-]+\/\d\d\.(?:png|jpe?g)$/.test(path)))throw Error(p.id+' 화면 경로 오류');
   if(p.chart?.length&&(p.chart.length<2||p.chart.slice(1).some(x=>!/^.+\|\d+(\.\d+)?$/.test(x)||!(Number(x.split('|')[1])>0))))throw Error(p.id+' 차트는 제목 다음에 항목|양수 형식으로 입력하세요.');
  }
  return d;
