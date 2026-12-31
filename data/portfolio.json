@@ -94,8 +94,8 @@
     {
       "id": "ship",
       "name": "항만 선박 매칭 AI",
-      "kind": "항만 AI 경진대회",
-      "status": "대회 종료",
+      "kind": "DACON · 항만 문제해결을 위한 AI 기술 공모전",
+      "status": "4인 팀 · 2026.10.12 ~ 11.02",
       "cats": [
         "AI",
         "데이터"
@@ -227,7 +227,7 @@
       },
       "screenCaptions": [],
       "progress": false,
-      "publicScore": "0.96466",
+      "publicScore": "0.96446",
       "privateScore": "0.9274",
       "question": "정답 수는 같은데 왜 점수가 내려갔을까?",
       "insight": "한글 선명 한 건의 영향이 비한글 한 건보다 약 35배 큽니다. 후보 검색과 순위 결정의 오류를 분리하고, 가중치를 고려해 특징 확장의 효과를 판단했습니다.",
@@ -257,6 +257,13 @@
           "순위 결정",
           "CatBoostClassifier",
           "후보마다 정답 확률을 계산하고 가장 높은 선박 ID를 반환합니다."
+        ]
+      ],
+      "extra": [
+        [
+          "DACON 리더보드",
+          "https://dacon.io/competitions/official/236771/leaderboard",
+          "4인 팀으로 87회 제출했습니다. Public 88위에서 Private 최종 86위로 마쳤습니다."
         ]
       ]
     },
