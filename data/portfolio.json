@@ -1,8 +1,8 @@
 {
   "profile": {
     "name": "안효원",
-    "role": "AI · Data · Backend Engineer",
-    "intro": "데이터 분석, 머신러닝, 백엔드 개발 및 AWS 배포 경험을 프로젝트별로 정리했습니다.",
+    "role": "Backend · Data Engineer",
+    "intro": "Python 기반 백엔드 API, 데이터 수집·적재 파이프라인, AWS 서비스 배포 및 운영 경험을 정리했습니다. 프로젝트별로 직접 담당한 기능과 구현·검증 기록을 확인할 수 있습니다.",
     "gpa": "4.12 / 4.5",
     "github": "https://github.com/doldolkooong",
     "certifications": [
@@ -80,6 +80,498 @@
   },
   "projects": [
     {
+      "id": "crime-scene",
+      "name": "마지막 기록: 졸업하지 못한 밤",
+      "kind": "SKN 3·4차 팀 프로젝트",
+      "status": "실서비스 운영·분석 경험",
+      "cats": [
+        "AI",
+        "백엔드",
+        "인프라"
+      ],
+      "desc": "LLM NPC와 대화하고 증거를 수집하는 AI 크라임씬 추리 게임.",
+      "period": "2026.12.04 배포 · 12.16~12.28 공식 운영 (개발 전체 기간과 구분)",
+      "role": "팀장 · 백엔드 단독 담당 · AWS 배포",
+      "team": "팀 프로젝트",
+      "stack": [
+        "Python 3.13",
+        "FastAPI",
+        "Django",
+        "Qdrant",
+        "Neo4j",
+        "OpenAI",
+        "Ollama",
+        "AWS",
+        "CloudWatch",
+        "Nginx",
+        "SQLite"
+      ],
+      "metric": "35,774건",
+      "metricLabel": "공식 운영 기간 CloudFront 요청 (2026.12.16~28)",
+      "goal": "사용자가 AI NPC를 심문하고 사건 단서와 관계를 탐색해 사건의 진상을 추리하도록 돕는 인터랙티브 게임입니다.",
+      "work": [
+        [
+          "게임 백엔드 개발",
+          "NPC 대화와 게임 진행에 필요한 API, 세션 및 증거 처리 흐름을 구현했습니다."
+        ],
+        [
+          "검색 및 AI 연동",
+          "벡터 검색과 그래프 기반 관계 탐색을 사용하는 팀의 Hybrid RAG·Graph RAG 구조를 백엔드와 연동했습니다."
+        ],
+        [
+          "클라우드 배포",
+          "AWS 환경에 서비스를 배포하고 팀 시연을 지원했습니다."
+        ],
+        [
+          "테스트 및 기능 검증",
+          "게임 진행 과정과 백엔드 API를 검증했습니다. 최종 QA 수치는 팀 전체의 회귀 테스트 로그입니다."
+        ],
+        [
+          "실서비스 운영 데이터 분석",
+          "CloudWatch 1분 집계, Nginx API 성능 로그, FastAPI Journal 및 SQLite DB를 연계하여 운영 트래픽·오류·응답 시간·세션 행동·NPC 대화 품질을 분석하고 개선 과제를 정리했습니다."
+        ],
+        [
+          "NPC 과부하 보호",
+          "동시 실행 슬롯과 제한 대기열, 동일 세션 중복 차단 및 과부하 시 HTTP 503을 적용했습니다. PR #564 당시 Feature Flag 기본값은 OFF였으며 단일 Worker·Mock LLM 검증 범위입니다."
+        ],
+        [
+          "NPC 응답 검증 및 복구",
+          "복수 증거 제시 시 의미 검증 실패를 제한적으로 재시도하고, 승인된 증거 범위를 유지하면서 생성 실패와 Fallback 로그를 분리했습니다."
+        ],
+        [
+          "공식 운영 데이터 분석",
+          "CloudWatch·Nginx·FastAPI Journal·SQLite를 연결해 트래픽, API 지연, 게임 진행 및 저장 답변 품질을 분석했습니다. 운영 보고서에서 지표의 관측 한계를 명시했습니다."
+        ]
+      ],
+      "result": [
+        "README 기준 2026.12.15 팀 로컬 회귀 테스트 7,523 passed / 55 skipped / 0 failed.",
+        "개인 플레이 검증 기록: 약 30분, 증거 22/30, DEEP 엔딩.",
+        "팀 테스트 결과는 이후 배포 버전의 동작을 보장하지 않습니다.",
+        "공식 운영 기간 CDN 요청 35,774건, Nginx API 요청 29,191건, Origin HTTP 2xx 99.04%, 수집된 CDN·Origin 5xx 0건.",
+        "공개 첫날 CDN 요청 84.45% 집중. 최대 분당 854건(해당 1분 평균 14.23 RPS).",
+        "누적 게임 DB 380개 중 374개 Journal 연계(98.42%). 공개 기간 신규 후보 62개 중 엔딩 도달 15개(24.19%).",
+        "NPC 대화 118건 중 출처 연결 92건(77.97%), 증거 제시 78건(66.10%). 출처 연결률은 검색 정확도가 아님.",
+        "NPC 대화 API 183건의 P95 9.416초, P99 28.871초. Nginx 전체 요청 시간 기준으로 긴 꼬리 지연을 확인.",
+        "운영 분석의 개선 과제는 NPC 지연, RAG 답변 품질, 초기 플레이 UX 및 방문자 계측. 개선 적용 후 성과는 미측정."
+      ],
+      "operation": "공식 운영 기간: 2026.12.16 15:00 ~ 2026.12.28 00:00 KST(종료 시각 제외). AWS 실서비스 운영 데이터를 CloudWatch, Nginx, FastAPI Journal, SQLite 및 Cost Explorer로 분석했습니다. 현재 서비스 접속 상태는 별도 확인이 필요합니다.",
+      "skills": [
+        "LLM 서비스 백엔드",
+        "벡터·그래프 DB 연동",
+        "게임 세션·상태 설계",
+        "AWS 배포 및 기능 검증",
+        "서비스 관측 지표 및 운영 로그 분석",
+        "API 지연 분위수 분석 및 병목 식별",
+        "사용자 행동 분석과 RAG 저장 답변 품질 검토"
+      ],
+      "repo": "https://github.com/SKNETWORKS-FAMILY-AICAMP/SKN36-3rd-2Team",
+      "live": "https://dk8dopvgr3tw4.cloudfront.net/",
+      "techUsage": [
+        [
+          "FastAPI · Python 3.13",
+          "게임 세션, NPC 대화, 증거·엔딩 처리 API"
+        ],
+        [
+          "Django",
+          "팀 서비스의 사용자·관리 관련 백엔드 구성"
+        ],
+        [
+          "Qdrant · Neo4j",
+          "팀 Hybrid RAG·Graph RAG 검색 계층과 게임 백엔드 연동"
+        ],
+        [
+          "OpenAI · Ollama",
+          "LLM 응답 생성 계층 연동"
+        ],
+        [
+          "AWS",
+          "게임 서비스 배포 및 운영 점검"
+        ],
+        [
+          "AWS CloudWatch · Cost Explorer",
+          "CDN 트래픽, 가중 오류율 및 계정 기준 추정 비용 분석"
+        ],
+        [
+          "Nginx · FastAPI Journal · SQLite",
+          "API 응답 시간 분위수, 상태 코드, 세션 연계 및 게임 행동 분석"
+        ],
+        [
+          "CloudWatch · Nginx · FastAPI Journal · SQLite",
+          "공식 운영 기간 필터링, 요청량 가중 오류율, API 분위수, 세션 ID 매칭 및 저장 답변 분석."
+        ]
+      ],
+      "architecture": [
+        [
+          "사용자",
+          "React 프론트엔드",
+          "FastAPI 게임 API",
+          "RAG 검색 계층",
+          "Qdrant"
+        ],
+        [
+          "RAG 검색 계층",
+          "Neo4j"
+        ],
+        [
+          "RAG 검색 계층",
+          "LLM (OpenAI / Ollama)"
+        ],
+        [
+          "FastAPI 게임 API",
+          "게임 상태·증거"
+        ]
+      ],
+      "process": [
+        [
+          "NPC 질문",
+          "세션·진행 상태 확인",
+          "관련 근거 검색",
+          "LLM 응답 생성",
+          "응답 검증",
+          "대화·증거 갱신",
+          "엔딩 조건 확인"
+        ]
+      ],
+      "troubles": [
+        [
+          "NPC 응답 일관성",
+          "검색 근거와 NPC가 공개할 수 있는 정보가 맞지 않으면 몰입과 추리 흐름 저하",
+          "검색 근거 연동 및 게임 상태에 따른 응답 검증 흐름 점검",
+          "팀 회귀 테스트 7,523 passed / 55 skipped (2026.12.15); 개인 플레이 DEEP 엔딩 확인"
+        ],
+        [
+          "NPC 대화 긴 꼬리 지연",
+          "Nginx 전체 요청 시간 P99 28.871초; 세부 단계별 원인은 미확정",
+          "개선 계획: 단계별 시간 계측 및 타임아웃·재시도 검증",
+          "병목 확인 완료; 개선 후 성능 미측정"
+        ],
+        [
+          "RAG 저장 답변 품질",
+          "30건 표본 중 제목만 인용 11건, 관련성 부족 후보 및 내부 마커 포함 사례 확인",
+          "개선 계획: 청킹, 검색 관련성, 출력 필터 및 저장/표시 답변 비교",
+          "개선 과제 도출; 실제 UI 노출·정확도 미검증"
+        ],
+        [
+          "초기 진행 및 방문자 계측",
+          "신규 후보 62개 중 CH00·CH01 최종 상태 42개; 12/17 이후 방문자 기록 미관측",
+          "개선 계획: 이벤트 기반 퍼널, 힌트 사용자 테스트 및 계측 점검",
+          "초기 UX 및 계측 개선 필요성 확인; 실제 이탈률 미확정"
+        ],
+        [
+          "NPC 응답 검증 실패",
+          "복수 증거 제시에서 의미 검증 실패 및 원문 그대로 반환하는 문제",
+          "검증된 증거 기반 자연어 변환, 제한적 재시도 및 Fallback 로깅 분리",
+          "PR #580: 관련 336 passed, 전체 7,508 passed / 55 skipped / 0 failed. 운영 RAG 품질 개선율은 미측정."
+        ],
+        [
+          "NPC 요청 과부하",
+          "동시 LLM 호출 집중과 세션 중복 요청 위험",
+          "제한된 실행 슬롯·대기열, 중복 요청 차단, timeout 및 슬롯 반환",
+          "PR #564: 관련 회귀 테스트 166 passed. Mock LLM P95 10.243초로 목표 10초 소폭 초과; 운영 부하 검증과 구분."
+        ]
+      ],
+      "diagramNote": "팀 서비스의 검색·게임 API 관계를 요약했습니다. 테스트 수치는 팀 전체 결과입니다.",
+      "startDate": "",
+      "endDate": "",
+      "ongoing": false,
+      "screen": {
+        "label": "공개 게임 주소",
+        "note": "프로젝트 README에 게시된 CloudFront 주소입니다. 현재 운영 상태 및 iframe 허용 여부는 미확인입니다.",
+        "refs": [
+          [
+            "게임 화면설계서",
+            "https://github.com/SKNETWORKS-FAMILY-AICAMP/SKN36-3rd-2Team/blob/HEAD/docs/02_화면설계서.pdf"
+          ],
+          [
+            "서비스 운영 분석 대시보드",
+            "https://doldolkooong.github.io/reports/case-001/"
+          ],
+          [
+            "서비스 운영 분석 보고서 원본 PDF",
+            "https://doldolkooong.github.io/reports/case-001/report.pdf"
+          ]
+        ]
+      },
+      "screenCaptions": [
+        "실제 화면 01",
+        "실제 화면 02",
+        "실제 화면 03",
+        "실제 화면 04"
+      ],
+      "progress": false,
+      "extra": [
+        [
+          "서비스 운영 분석 상세 보기",
+          "https://doldolkooong.github.io/reports/case-001/",
+          "실제 운영 로그·DB 집계 기반 트래픽, API 성능, 사용자 행동, RAG 품질, 비용 및 개선 계획 분석."
+        ],
+        [
+          "PR #564 · NPC Admission Control",
+          "https://github.com/SKNETWORKS-FAMILY-AICAMP/SKN36-3rd-2Team/pull/564",
+          "동시성 제어, 대기열, 과부하 복구 및 검증 범위."
+        ],
+        [
+          "PR #580 · NPC 응답 검증 및 복구",
+          "https://github.com/SKNETWORKS-FAMILY-AICAMP/SKN36-3rd-2Team/pull/580",
+          "의미 검증과 제한적 재시도, Fallback 로그 분리."
+        ],
+        [
+          "PR #588 · 최종 회귀 검증",
+          "https://github.com/SKNETWORKS-FAMILY-AICAMP/SKN36-3rd-2Team/pull/588",
+          "7,523 passed / 55 skipped / 0 failed (팀 테스트)."
+        ]
+      ]
+    },
+    {
+      "id": "playmate",
+      "name": "PLAYMATE",
+      "kind": "팀 프로젝트",
+      "status": "배포·운영 경험",
+      "cats": [
+        "백엔드",
+        "인프라"
+      ],
+      "desc": "IT 부트캠프 수강생을 위한 교류·프로젝트·취업·학습 커뮤니티.",
+      "period": "2026.11 운영 문서화 · 2026.12 기능 확장 (GitHub 기록)",
+      "role": "팀장 · 사용자 기능 백엔드 개발 · AWS 배포 총괄",
+      "team": "팀 프로젝트",
+      "stack": [
+        "Python",
+        "FastAPI",
+        "PostgreSQL",
+        "Redis",
+        "WebSocket",
+        "AWS EC2",
+        "S3",
+        "CloudFront",
+        "Nginx",
+        "GitHub Actions",
+        "OIDC",
+        "SSM",
+        "SSE"
+      ],
+      "metric": "640/640",
+      "metricLabel": "AWS 조회 API 단기 부하 테스트 성공 요청 (2026.11.26)",
+      "goal": "IT 부트캠프 수강생이 기수 간 소통, 프로젝트 모집, 취업 정보 탐색, 학습 및 코딩 게임을 이용하는 커뮤니티입니다.",
+      "work": [
+        [
+          "백엔드 API 및 데이터베이스 연동",
+          "FastAPI 및 PostgreSQL 기반의 API 개발과 데이터 조회 흐름을 구성했습니다."
+        ],
+        [
+          "AWS 서비스 배포",
+          "S3·CloudFront를 프론트엔드 배포에, EC2·Nginx·FastAPI를 서버 환경에 활용했습니다."
+        ],
+        [
+          "배포 자동화",
+          "GitHub Actions OIDC와 AWS SSM을 활용한 배포 흐름을 구성했습니다."
+        ],
+        [
+          "API 성능 개선",
+          "모집 목록 API의 응답 시간 병목을 분석하고 개선 전후 응답 시간을 비교했습니다."
+        ],
+        [
+          "실시간 코딩 배틀",
+          "Redis 난이도별 자동 매칭과 WebSocket 경기 상태 전송, 제출 UUID 멱등성, 경합 제어, 연결 복구를 개발·통합했습니다. 이후 Redis 운영 인프라 및 랭킹 배포를 진행했습니다."
+        ],
+        [
+          "AWS 운영 환경 문서화",
+          "EC2·S3·CloudFront·PostgreSQL 운영 구조와 GitHub Actions CI/CD, IAM OIDC, Parameter Store, CloudWatch 지표·경보, 백업 및 복구 절차를 9개 문서로 정리했습니다. PR #198은 문서화 작업이며 모든 복구 시나리오의 운영 검증을 뜻하지 않습니다."
+        ],
+        [
+          "Discord OAuth 안정화",
+          "도메인 전환 후 인증 오류에 대응해 State 전용 서명 쿠키를 분리하고 10분 만료, Secure·HttpOnly·SameSite 유지, 실패 원인별 로깅 및 no-store를 적용했습니다."
+        ],
+        [
+          "XP·랭킹 정합성",
+          "난이도별 XP 및 KST 일일 한도, PostgreSQL 행 잠금·SAVEPOINT로 중복 지급을 방지하고, 6종 게임 랭킹과 개인 전적 및 Redis SSE 자동 갱신을 운영 배포했습니다."
+        ]
+      ],
+      "result": [
+        "/api/recruits: 4.80초 → 0.83초 (기존 프로젝트 측정 기록; 상세 측정 조건 미확정).",
+        "응답 시간 단축률 82.7% = (4.80−0.83)/4.80×100.",
+        "설문 실시 기록: 2026.11.27~12.06. 응답 수·결과 확인 필요.",
+        "2026.11.26 AWS 운영 환경 조회 API 단기 부하 테스트: 640건 요청 모두 성공. 단일 로그인 세션, 브라우저 기반이며 실제 동시접속자 수나 장시간 부하를 의미하지 않음.",
+        "동시 요청 30개에서 게시판 목록 평균 183.59ms / P95 239.80ms, 게시글 목록 평균 247.94ms / P95 327.60ms. 50개 게시글 및 100개 게시판 시험은 일부 성능 목표 초과.",
+        "6개 게임 통합 랭킹·개인 전적·Redis SSE 자동 갱신 운영 배포 기록 (PR #334)."
+      ],
+      "operation": "AWS 배포 및 playmate.kr 도메인 연결, OAuth와 실시간 기능 운영 검증 경험. 현재 접속 상태·정확한 운영 기간은 별도 확인이 필요합니다.",
+      "skills": [
+        "REST API 개발",
+        "응답 지연 분석",
+        "AWS 배포 및 인증 설계",
+        "CI/CD 구성",
+        "팀 프로젝트 리딩"
+      ],
+      "repo": "https://github.com/Six-Over-Sleep/playmate",
+      "live": "https://playmate.kr/",
+      "techUsage": [
+        [
+          "FastAPI · PostgreSQL",
+          "사용자 및 모집 관련 REST API, DB 연동·조회 로직"
+        ],
+        [
+          "Redis · WebSocket",
+          "코딩 배틀 매치메이킹, 프레즌스·레이트리밋과 실시간 연결"
+        ],
+        [
+          "AWS S3 · CloudFront",
+          "정적 프론트엔드 배포 및 HTTPS 서비스 제공"
+        ],
+        [
+          "AWS EC2 · Nginx",
+          "API 리버스 프록시 및 WebSocket 업그레이드 연결"
+        ],
+        [
+          "GitHub Actions · OIDC · SSM",
+          "장기 AWS 액세스 키를 배포 코드에 저장하지 않는 배포 흐름 및 서버 설정 관리"
+        ],
+        [
+          "Redis · WebSocket · SSE",
+          "실시간 매칭과 경기 상태 동기화, 랭킹 갱신. Redis ACL 계정 분리 및 Nginx WebSocket 프록시 구성."
+        ],
+        [
+          "PostgreSQL",
+          "게임 XP 지급에 행 잠금·SAVEPOINT를 사용해 동일 경기 중복 보상을 방지."
+        ],
+        [
+          "CloudWatch · GitHub Actions · IAM OIDC",
+          "운영 경보 및 배포 흐름 문서화, 장기 고정 AWS 자격 증명 대신 OIDC 사용."
+        ]
+      ],
+      "architecture": [
+        [
+          "사용자 브라우저",
+          "CloudFront",
+          "S3 프론트엔드"
+        ],
+        [
+          "CloudFront",
+          "EC2 / Nginx",
+          "FastAPI",
+          "PostgreSQL"
+        ],
+        [
+          "FastAPI",
+          "Redis"
+        ],
+        [
+          "GitHub Actions",
+          "OIDC / SSM",
+          "EC2 / Nginx"
+        ]
+      ],
+      "process": [
+        [
+          "코드 변경",
+          "PR 검토·병합",
+          "GitHub Actions",
+          "AWS 배포",
+          "헬스체크·로그 확인"
+        ],
+        [
+          "사용자 요청",
+          "Nginx 프록시",
+          "FastAPI 로직",
+          "DB / Redis 조회",
+          "응답 반환"
+        ]
+      ],
+      "troubles": [
+        [
+          "모집 목록 API 지연",
+          "초기 응답 4.80초; 세부 병목 쿼리와 측정 조건은 확인 필요",
+          "조회 흐름을 분석하고 성능 개선 전후 응답을 비교",
+          "0.83초로 단축 (82.7%)"
+        ],
+        [
+          "OAuth 로그인 오류",
+          "운영 도메인 전환 후 OAuth 인증 상태·쿠키 처리 오류",
+          "State 전용 서명 쿠키 분리, 10분 만료, 보안 속성 유지, no-store 및 중복 요청 방지",
+          "PR #321: 백엔드 7,072 passed / 952 skipped / 0 failed, 프론트 빌드 통과."
+        ],
+        [
+          "실시간 기능 연결 검증",
+          "리버스 프록시 환경에서는 WebSocket 업그레이드 설정 필요",
+          "Nginx Upgrade/Connection 설정, Redis 접근 제한 및 기능 테스트",
+          "WebSocket 프록시와 매치메이킹·프레즌스 검증 통과 (개발 기록)"
+        ],
+        [
+          "Redis·WebSocket 운영 연동",
+          "실시간 매칭과 상태 전달을 위해 운영 환경에서 인증·프록시·복구 검증 필요",
+          "Redis ACL 계정 분리, 리소스 제한 및 Nginx WebSocket 경로 통일",
+          "PR #310: Redis ACL 11 PASS, 장애 복구 14 PASS, 백엔드 392 passed. 이후 별도 운영 배포."
+        ],
+        [
+          "XP 중복 지급 위험",
+          "동시 요청 또는 재요청으로 동일 경기 보상이 중복될 수 있음",
+          "행 잠금, SAVEPOINT, 일일 한도 및 중복 지급 방지",
+          "PR #302: XP 단위 테스트 42 passed, PostgreSQL 통합 11 passed. 당시 운영 DB 미적용; 후속 릴리스와 구분."
+        ]
+      ],
+      "diagramNote": "AWS 배포 및 API·실시간 기능의 주요 연결 관계를 요약한 구성도입니다.",
+      "startDate": "",
+      "endDate": "",
+      "ongoing": false,
+      "screen": {
+        "label": "운영 배포 주소",
+        "note": "AWS 배포 서비스의 연결 주소입니다. 현재 접속 상태 및 외부 iframe 허용 여부는 확인되지 않았습니다.",
+        "refs": [
+          [
+            "ERD 원본",
+            "https://github.com/Six-Over-Sleep/playmate/blob/main/database/erd/playmate_erd_final.png"
+          ],
+          [
+            "AWS 조회 API 부하 테스트 원본",
+            "https://github.com/Six-Over-Sleep/playmate/blob/main/docs/operations/07_LOAD_TEST_REPORT.md"
+          ],
+          [
+            "AWS 운영 아키텍처 문서",
+            "https://github.com/Six-Over-Sleep/playmate/blob/main/docs/operations/01_ARCHITECTURE.md"
+          ]
+        ]
+      },
+      "screenCaptions": [
+        "실제 화면 01",
+        "실제 화면 02",
+        "실제 화면 03",
+        "실제 화면 04"
+      ],
+      "progress": false,
+      "extra": [
+        [
+          "PR #198 · AWS 운영 문서 9종",
+          "https://github.com/Six-Over-Sleep/playmate/pull/198",
+          "운영 아키텍처, CI/CD, 모니터링, 복구 및 부하 테스트 문서."
+        ],
+        [
+          "PR #321 · OAuth 인증 안정화",
+          "https://github.com/Six-Over-Sleep/playmate/pull/321",
+          "State 쿠키 분리 및 보안 회귀 테스트."
+        ],
+        [
+          "PR #310 · Redis·WebSocket 운영 인프라",
+          "https://github.com/Six-Over-Sleep/playmate/pull/310",
+          "ACL 및 장애 복구 검증, 프록시 경로 정합성."
+        ],
+        [
+          "PR #290 · 실시간 코딩 배틀",
+          "https://github.com/Six-Over-Sleep/playmate/pull/290",
+          "매칭, 채점, 멱등성, 재접속 및 상태 제어 통합."
+        ],
+        [
+          "PR #302 · XP 지급 정합성",
+          "https://github.com/Six-Over-Sleep/playmate/pull/302",
+          "PostgreSQL 행 잠금과 SAVEPOINT."
+        ],
+        [
+          "PR #334 · 게임 6종 운영 배포",
+          "https://github.com/Six-Over-Sleep/playmate/pull/334",
+          "랭킹 및 전적, Redis SSE 자동 갱신."
+        ]
+      ]
+    },
+    {
       "id": "escape-home",
       "name": "본가탈출 · Escape Home",
       "kind": "SKN 최종 팀 프로젝트",
@@ -92,7 +584,7 @@
         "인프라"
       ],
       "desc": "청년 독립 예산 설계, 서울 행정동 추천 및 임대차 계약 지원 서비스.",
-      "period": "8주 프로젝트 · 진행 중 (정확한 착수일 확인 필요)",
+      "period": "8주 프로젝트 · 2026.12 개발 기록 · 진행 중",
       "role": "PM · 팀장 / 데이터 엔지니어링 · 백엔드 개발",
       "team": "5인",
       "stack": [
@@ -130,13 +622,32 @@
         [
           "회원 맞춤 추천·설계 API",
           "회원 예산 조건·생활 패턴·가중치 확인 및 추천 결과 연계 API를 개발하고 단위·통합 테스트를 수행했습니다."
+        ],
+        [
+          "공통 데이터 적재 엔진",
+          "PostgreSQL COPY/UPSERT, 데이터셋 Registry, Parquet 배치, 공간 데이터 변환 및 pgvector 차원 검증을 공통화했습니다. 적재 이력·트랜잭션 롤백과 제한적 재시도를 구현하고 미승인 데이터 영구 쓰기를 차단했습니다."
+        ],
+        [
+          "월간 배치 자동화",
+          "변경 감지, 체크포인트와 실패 복구 및 실거래 데이터 연동을 구현했습니다. 운영 Glue 배포 및 전체 데이터셋 연결은 해당 PR에서 진행 중으로 구분했습니다."
+        ],
+        [
+          "회원 추천 API 검증",
+          "회원 인증부터 추천 결과 조회까지 예산 상태, 거래 표본 부족, 모델 장애·Worker 실패 복구 및 소유권·버전 충돌·중복 요청을 E2E로 검증했습니다."
+        ],
+        [
+          "법률 RAG 평가 체계",
+          "50문항을 DEV 33 / HOLDOUT 17로 분리하고 법령 조·항·호와 계약서 페이지 기준 원문 근거 추적, SHA-256 검증 및 Recall@K·MRR·NDCG 평가 모듈을 구현했습니다. 정식 법률 검토나 운영 승인은 완료되지 않았습니다."
         ]
       ],
       "result": [
         "기준금리 10,090행 원천·처리 데이터 일치 검증 (개발 기록).",
         "개발 환경 DB 로더: 최초 적재 10,090행, 재실행 변경 없음 10,090행 (개발 기록).",
         "서비스 추천·RAG·운영 배포는 진행 중이며 운영 완료로 표기하지 않습니다.",
-        "회원 추천 API 관련 테스트 실행 기록: 715 passed (2026.12.29 개발 기록, 해당 테스트 실행 범위)."
+        "회원 추천 API 관련 테스트 실행 기록: 715 passed (2026.12.29 개발 기록, 해당 테스트 실행 범위).",
+        "공통 DB 적재 엔진 단위 56 passed, PostgreSQL·PostGIS·pgvector 통합 테스트 PASS. 기준금리 10,090건 COPY/UPSERT·멱등성·롤백 및 미승인 영구 적재 차단 검증 (PR #147).",
+        "추천 API E2E 및 회귀 715 passed / 1 warning (PR #174). SQLite·Mock Provider·개발 Parquet 기반이며 실제 운영 PostgreSQL·모델 서버 검증과 구분.",
+        "법률 RAG 평가 모듈 94 passed / 656 subtests passed (PR #221). DEV/HOLDOUT 구조적 중복 0건; 전문가 검토 및 정식 서비스 승인 미완료."
       ],
       "operation": "개발 환경 및 데이터 적재 파일럿 검증. 일반 사용자 대상 운영 여부는 아직 확인되지 않음.",
       "skills": [
@@ -151,6 +662,26 @@
           "프로젝트 관리 대시보드",
           "https://doldolkooong.github.io/escapehome-project-dashboard/",
           "서비스 본체가 아닌 관리 페이지"
+        ],
+        [
+          "PR #147 · 공통 DB 적재 엔진",
+          "https://github.com/SKNETWORKS-FAMILY-AICAMP/SKN36-FINAL-2TEAM/pull/147",
+          "COPY·UPSERT·공간·벡터 적재, 롤백 및 승인 제어."
+        ],
+        [
+          "PR #144 · 월간 ETL 자동화",
+          "https://github.com/SKNETWORKS-FAMILY-AICAMP/SKN36-FINAL-2TEAM/pull/144",
+          "변경 감지, 체크포인트, 실패 복구."
+        ],
+        [
+          "PR #174 · 추천 API E2E",
+          "https://github.com/SKNETWORKS-FAMILY-AICAMP/SKN36-FINAL-2TEAM/pull/174",
+          "715 passed, 장애 복구·계약 및 소유권 검증."
+        ],
+        [
+          "PR #221 · 법률 RAG 평가",
+          "https://github.com/SKNETWORKS-FAMILY-AICAMP/SKN36-FINAL-2TEAM/pull/221",
+          "50문항, 원문 근거 추적 및 검색 평가 지표."
         ]
       ],
       "techUsage": [
@@ -177,6 +708,18 @@
         [
           "Qdrant · Redis · OpenAI",
           "팀 설계: 검색 및 캐싱, 대화형 추천·계약 지원 모델 연동"
+        ],
+        [
+          "PostgreSQL COPY · UPSERT · PostGIS · pgvector",
+          "공통 적재 엔진 및 공간 데이터 WKB/WKT/EWKB 변환, 임베딩 차원 검증, 트랜잭션 롤백."
+        ],
+        [
+          "Parquet · S3 · SHA-256",
+          "배치 처리와 manifest 무결성 검증, 원천·처리 데이터 비교 및 영구 쓰기 승인 분리."
+        ],
+        [
+          "JSONL · RAG 평가 지표",
+          "DEV/HOLDOUT 분리, 원문 범위 기반 검색 평가와 Recall@K, Precision@K, MRR, NDCG 구현."
         ]
       ],
       "architecture": [
@@ -248,176 +791,6 @@
       ]
     },
     {
-      "id": "playmate",
-      "name": "PLAYMATE",
-      "kind": "팀 프로젝트",
-      "status": "배포·운영 경험",
-      "cats": [
-        "백엔드",
-        "인프라"
-      ],
-      "desc": "IT 부트캠프 수강생을 위한 교류·프로젝트·취업·학습 커뮤니티.",
-      "period": "실제 시작일·종료일 확인 필요",
-      "role": "팀장 · 사용자 기능 백엔드 개발 · AWS 배포 총괄",
-      "team": "팀 프로젝트 · 인원 확인 필요",
-      "stack": [
-        "Python",
-        "FastAPI",
-        "PostgreSQL",
-        "Redis",
-        "WebSocket",
-        "AWS EC2",
-        "S3",
-        "CloudFront",
-        "Nginx",
-        "GitHub Actions",
-        "OIDC",
-        "SSM"
-      ],
-      "metric": "82.7%",
-      "metricLabel": "/api/recruits 응답 시간 단축 (4.80s → 0.83s)",
-      "goal": "IT 부트캠프 수강생이 기수 간 소통, 프로젝트 모집, 취업 정보 탐색, 학습 및 코딩 게임을 이용하는 커뮤니티입니다.",
-      "work": [
-        [
-          "백엔드 API 및 데이터베이스 연동",
-          "FastAPI 및 PostgreSQL 기반의 API 개발과 데이터 조회 흐름을 구성했습니다."
-        ],
-        [
-          "AWS 서비스 배포",
-          "S3·CloudFront를 프론트엔드 배포에, EC2·Nginx·FastAPI를 서버 환경에 활용했습니다."
-        ],
-        [
-          "배포 자동화",
-          "GitHub Actions OIDC와 AWS SSM을 활용한 배포 흐름을 구성했습니다."
-        ],
-        [
-          "API 성능 개선",
-          "모집 목록 API의 응답 시간 병목을 분석하고 개선 전후 응답 시간을 비교했습니다."
-        ],
-        [
-          "실시간 코딩 배틀",
-          "Redis 기반 매치메이킹·프레즌스·레이트리밋, WebSocket 프록시 연결 및 XP 기능 검증을 진행했습니다."
-        ]
-      ],
-      "result": [
-        "/api/recruits: 4.80초 → 0.83초 (프로젝트 측정 기록).",
-        "응답 시간 단축률 82.7% = (4.80−0.83)/4.80×100.",
-        "설문 실시 기록: 2026.11.27~12.06. 응답 수·결과 확인 필요.",
-        "CloudFront 운영 기록: 2026.12.16~12.27 요청 35,774건, 전송량 0.905 GiB (개발 기록; 실제 사용자 수와 다름)."
-      ],
-      "operation": "AWS 배포 및 playmate.kr 도메인 연결, OAuth와 실시간 기능 운영 검증 경험. 현재 접속 상태·정확한 운영 기간은 별도 확인이 필요합니다.",
-      "skills": [
-        "REST API 개발",
-        "응답 지연 분석",
-        "AWS 배포 및 인증 설계",
-        "CI/CD 구성",
-        "팀 프로젝트 리딩"
-      ],
-      "repo": "https://github.com/Six-Over-Sleep/playmate",
-      "live": "https://playmate.kr/",
-      "techUsage": [
-        [
-          "FastAPI · PostgreSQL",
-          "사용자 및 모집 관련 REST API, DB 연동·조회 로직"
-        ],
-        [
-          "Redis · WebSocket",
-          "코딩 배틀 매치메이킹, 프레즌스·레이트리밋과 실시간 연결"
-        ],
-        [
-          "AWS S3 · CloudFront",
-          "정적 프론트엔드 배포 및 HTTPS 서비스 제공"
-        ],
-        [
-          "AWS EC2 · Nginx",
-          "API 리버스 프록시 및 WebSocket 업그레이드 연결"
-        ],
-        [
-          "GitHub Actions · OIDC · SSM",
-          "장기 AWS 액세스 키를 배포 코드에 저장하지 않는 배포 흐름 및 서버 설정 관리"
-        ]
-      ],
-      "architecture": [
-        [
-          "사용자 브라우저",
-          "CloudFront",
-          "S3 프론트엔드"
-        ],
-        [
-          "CloudFront",
-          "EC2 / Nginx",
-          "FastAPI",
-          "PostgreSQL"
-        ],
-        [
-          "FastAPI",
-          "Redis"
-        ],
-        [
-          "GitHub Actions",
-          "OIDC / SSM",
-          "EC2 / Nginx"
-        ]
-      ],
-      "process": [
-        [
-          "코드 변경",
-          "PR 검토·병합",
-          "GitHub Actions",
-          "AWS 배포",
-          "헬스체크·로그 확인"
-        ],
-        [
-          "사용자 요청",
-          "Nginx 프록시",
-          "FastAPI 로직",
-          "DB / Redis 조회",
-          "응답 반환"
-        ]
-      ],
-      "troubles": [
-        [
-          "모집 목록 API 지연",
-          "초기 응답 4.80초; 세부 병목 쿼리와 측정 조건은 확인 필요",
-          "조회 흐름을 분석하고 성능 개선 전후 응답을 비교",
-          "0.83초로 단축 (82.7%)"
-        ],
-        [
-          "OAuth 로그인 오류",
-          "배포 도메인 및 HTTPS 환경에서 리다이렉트·쿠키 상태 불일치",
-          "HTTPS 강제 및 Redirect URI 교정",
-          "로그인 동작 정상 확인 (개발 기록)"
-        ],
-        [
-          "실시간 기능 연결 검증",
-          "리버스 프록시 환경에서는 WebSocket 업그레이드 설정 필요",
-          "Nginx Upgrade/Connection 설정, Redis 접근 제한 및 기능 테스트",
-          "WebSocket 프록시와 매치메이킹·프레즌스 검증 통과 (개발 기록)"
-        ]
-      ],
-      "diagramNote": "AWS 배포 및 API·실시간 기능의 주요 연결 관계를 요약한 구성도입니다.",
-      "startDate": "",
-      "endDate": "",
-      "ongoing": false,
-      "screen": {
-        "label": "운영 배포 주소",
-        "note": "AWS 배포 서비스의 연결 주소입니다. 현재 접속 상태 및 외부 iframe 허용 여부는 확인되지 않았습니다.",
-        "refs": [
-          [
-            "ERD 원본",
-            "https://github.com/Six-Over-Sleep/playmate/blob/main/database/erd/playmate_erd_final.png"
-          ]
-        ]
-      },
-      "screenCaptions": [
-        "실제 화면 01",
-        "실제 화면 02",
-        "실제 화면 03",
-        "실제 화면 04"
-      ],
-      "progress": false
-    },
-    {
       "id": "resident-103",
       "name": "RESIDENT-103",
       "kind": "개인 프로젝트",
@@ -429,7 +802,7 @@
         "인프라"
       ],
       "desc": "아파트 생활 수칙을 소재로 한 심리 공포·AI 추리 어드벤처.",
-      "period": "2026.12.23 UI 목업 확정 · 개발 중 (착수일 확인 필요)",
+      "period": "2026.12.23 UI 목업 V0.7 확정 · 개발 중",
       "role": "개인 개발 · 기획·프론트엔드·백엔드·AI 설계",
       "team": "개인",
       "stack": [
@@ -533,203 +906,6 @@
       ]
     },
     {
-      "id": "crime-scene",
-      "name": "마지막 기록: 졸업하지 못한 밤",
-      "kind": "SKN 3·4차 팀 프로젝트",
-      "status": "실서비스 운영·분석 경험",
-      "cats": [
-        "AI",
-        "백엔드",
-        "인프라"
-      ],
-      "desc": "LLM NPC와 대화하고 증거를 수집하는 AI 크라임씬 추리 게임.",
-      "period": "2026.12.04 배포 기록 · 전체 실제 개발 기간 확인 필요",
-      "role": "팀장 · 백엔드 단독 담당 · AWS 배포",
-      "team": "팀 프로젝트 · 인원 확인 필요",
-      "stack": [
-        "Python 3.13",
-        "FastAPI",
-        "Django",
-        "Qdrant",
-        "Neo4j",
-        "OpenAI",
-        "Ollama",
-        "AWS"
-      ],
-      "metric": "35,774건",
-      "metricLabel": "공식 운영 기간 CloudFront 요청 (2026.12.16~28)",
-      "goal": "사용자가 AI NPC를 심문하고 사건 단서와 관계를 탐색해 사건의 진상을 추리하도록 돕는 인터랙티브 게임입니다.",
-      "work": [
-        [
-          "게임 백엔드 개발",
-          "NPC 대화와 게임 진행에 필요한 API, 세션 및 증거 처리 흐름을 구현했습니다."
-        ],
-        [
-          "검색 및 AI 연동",
-          "벡터 검색과 그래프 기반 관계 탐색을 사용하는 팀의 Hybrid RAG·Graph RAG 구조를 백엔드와 연동했습니다."
-        ],
-        [
-          "클라우드 배포",
-          "AWS 환경에 서비스를 배포하고 팀 시연을 지원했습니다."
-        ],
-        [
-          "테스트 및 기능 검증",
-          "게임 진행 과정과 백엔드 API를 검증했습니다. 최종 QA 수치는 팀 전체의 회귀 테스트 로그입니다."
-        ],
-        [
-          "실서비스 운영 데이터 분석",
-          "CloudWatch 1분 집계, Nginx API 성능 로그, FastAPI Journal 및 SQLite DB를 연계하여 운영 트래픽·오류·응답 시간·세션 행동·NPC 대화 품질을 분석하고 개선 과제를 정리했습니다."
-        ]
-      ],
-      "result": [
-        "README 기준 2026.12.15 팀 로컬 회귀 테스트 7,523 passed / 55 skipped / 0 failed.",
-        "개인 플레이 검증 기록: 약 30분, 증거 22/30, DEEP 엔딩.",
-        "팀 테스트 결과는 이후 배포 버전의 동작을 보장하지 않습니다.",
-        "공식 운영 기간 CDN 요청 35,774건, Nginx API 요청 29,191건, Origin HTTP 2xx 99.04%, 수집된 CDN·Origin 5xx 0건.",
-        "공개 첫날 CDN 요청 84.45% 집중. 최대 분당 854건(해당 1분 평균 14.23 RPS).",
-        "누적 게임 DB 380개 중 374개 Journal 연계(98.42%). 공개 기간 신규 후보 62개 중 엔딩 도달 15개(24.19%).",
-        "NPC 대화 118건 중 출처 연결 92건(77.97%), 증거 제시 78건(66.10%). 출처 연결률은 검색 정확도가 아님.",
-        "NPC 대화 API 183건의 P95 9.416초, P99 28.871초. Nginx 전체 요청 시간 기준으로 긴 꼬리 지연을 확인.",
-        "운영 분석의 개선 과제는 NPC 지연, RAG 답변 품질, 초기 플레이 UX 및 방문자 계측. 개선 적용 후 성과는 미측정."
-      ],
-      "operation": "공식 운영 기간: 2026.12.16 15:00 ~ 2026.12.28 00:00 KST(종료 시각 제외). AWS 실서비스 운영 데이터를 CloudWatch, Nginx, FastAPI Journal, SQLite 및 Cost Explorer로 분석했습니다. 현재 서비스 접속 상태는 별도 확인이 필요합니다.",
-      "skills": [
-        "LLM 서비스 백엔드",
-        "벡터·그래프 DB 연동",
-        "게임 세션·상태 설계",
-        "AWS 배포 및 기능 검증",
-        "서비스 관측 지표 및 운영 로그 분석",
-        "API 지연 분위수 분석 및 병목 식별",
-        "사용자 행동 분석과 RAG 저장 답변 품질 검토"
-      ],
-      "repo": "https://github.com/SKNETWORKS-FAMILY-AICAMP/SKN36-3rd-2Team",
-      "live": "https://dk8dopvgr3tw4.cloudfront.net/",
-      "techUsage": [
-        [
-          "FastAPI · Python 3.13",
-          "게임 세션, NPC 대화, 증거·엔딩 처리 API"
-        ],
-        [
-          "Django",
-          "팀 서비스의 사용자·관리 관련 백엔드 구성"
-        ],
-        [
-          "Qdrant · Neo4j",
-          "팀 Hybrid RAG·Graph RAG 검색 계층과 게임 백엔드 연동"
-        ],
-        [
-          "OpenAI · Ollama",
-          "LLM 응답 생성 계층 연동"
-        ],
-        [
-          "AWS",
-          "게임 서비스 배포 및 운영 점검"
-        ],
-        [
-          "AWS CloudWatch · Cost Explorer",
-          "CDN 트래픽, 가중 오류율 및 계정 기준 추정 비용 분석"
-        ],
-        [
-          "Nginx · FastAPI Journal · SQLite",
-          "API 응답 시간 분위수, 상태 코드, 세션 연계 및 게임 행동 분석"
-        ]
-      ],
-      "architecture": [
-        [
-          "사용자",
-          "React 프론트엔드",
-          "FastAPI 게임 API",
-          "RAG 검색 계층",
-          "Qdrant"
-        ],
-        [
-          "RAG 검색 계층",
-          "Neo4j"
-        ],
-        [
-          "RAG 검색 계층",
-          "LLM (OpenAI / Ollama)"
-        ],
-        [
-          "FastAPI 게임 API",
-          "게임 상태·증거"
-        ]
-      ],
-      "process": [
-        [
-          "NPC 질문",
-          "세션·진행 상태 확인",
-          "관련 근거 검색",
-          "LLM 응답 생성",
-          "응답 검증",
-          "대화·증거 갱신",
-          "엔딩 조건 확인"
-        ]
-      ],
-      "troubles": [
-        [
-          "NPC 응답 일관성",
-          "검색 근거와 NPC가 공개할 수 있는 정보가 맞지 않으면 몰입과 추리 흐름 저하",
-          "검색 근거 연동 및 게임 상태에 따른 응답 검증 흐름 점검",
-          "팀 회귀 테스트 7,523 passed / 55 skipped (2026.12.15); 개인 플레이 DEEP 엔딩 확인"
-        ],
-        [
-          "NPC 대화 긴 꼬리 지연",
-          "Nginx 전체 요청 시간 P99 28.871초; 세부 단계별 원인은 미확정",
-          "개선 계획: 단계별 시간 계측 및 타임아웃·재시도 검증",
-          "병목 확인 완료; 개선 후 성능 미측정"
-        ],
-        [
-          "RAG 저장 답변 품질",
-          "30건 표본 중 제목만 인용 11건, 관련성 부족 후보 및 내부 마커 포함 사례 확인",
-          "개선 계획: 청킹, 검색 관련성, 출력 필터 및 저장/표시 답변 비교",
-          "개선 과제 도출; 실제 UI 노출·정확도 미검증"
-        ],
-        [
-          "초기 진행 및 방문자 계측",
-          "신규 후보 62개 중 CH00·CH01 최종 상태 42개; 12/17 이후 방문자 기록 미관측",
-          "개선 계획: 이벤트 기반 퍼널, 힌트 사용자 테스트 및 계측 점검",
-          "초기 UX 및 계측 개선 필요성 확인; 실제 이탈률 미확정"
-        ]
-      ],
-      "diagramNote": "팀 서비스의 검색·게임 API 관계를 요약했습니다. 테스트 수치는 팀 전체 결과입니다.",
-      "startDate": "",
-      "endDate": "",
-      "ongoing": false,
-      "screen": {
-        "label": "공개 게임 주소",
-        "note": "프로젝트 README에 게시된 CloudFront 주소입니다. 현재 운영 상태 및 iframe 허용 여부는 미확인입니다.",
-        "refs": [
-          [
-            "게임 화면설계서",
-            "https://github.com/SKNETWORKS-FAMILY-AICAMP/SKN36-3rd-2Team/blob/HEAD/docs/02_화면설계서.pdf"
-          ],
-          [
-            "서비스 운영 분석 대시보드",
-            "https://doldolkooong.github.io/reports/case-001/"
-          ],
-          [
-            "서비스 운영 분석 보고서 원본 PDF",
-            "https://doldolkooong.github.io/reports/case-001/report.pdf"
-          ]
-        ]
-      },
-      "screenCaptions": [
-        "실제 화면 01",
-        "실제 화면 02",
-        "실제 화면 03",
-        "실제 화면 04"
-      ],
-      "progress": false,
-      "extra": [
-        [
-          "서비스 운영 분석 상세 보기",
-          "https://doldolkooong.github.io/reports/case-001/",
-          "실제 운영 로그·DB 집계 기반 트래픽, API 성능, 사용자 행동, RAG 품질, 비용 및 개선 계획 분석."
-        ]
-      ]
-    },
-    {
       "id": "kamp",
       "name": "KAMP · 제조 데이터 분석",
       "kind": "제조 AI 분석 프로젝트",
@@ -739,9 +915,9 @@
         "AI"
       ],
       "desc": "CN7·RG3 사출성형 공정의 품질 위험 신호 및 검사 우선순위 분석.",
-      "period": "실제 시작일·종료일 확인 필요",
+      "period": "제조 데이터 분석 프로젝트 · 상세 일정 미기록",
       "role": "팀장 · 데이터 분석 및 모델링 (개인 범위 추가 확인)",
-      "team": "팀 프로젝트 · 인원 확인 필요",
+      "team": "팀 프로젝트",
       "stack": [
         "Python 3.12",
         "pandas",
@@ -891,9 +1067,9 @@
         "백엔드"
       ],
       "desc": "Riot Games API 경기 기록을 활용한 30일 미활동 사용자 예측.",
-      "period": "실제 시작일·종료일 확인 필요",
+      "period": "2026.09.29 모델·대시보드 PR 기록 (전체 개발 기간과 구분)",
       "role": "팀장 · 데이터 분석 및 모델링 (개인 범위 추가 확인)",
-      "team": "팀 프로젝트 · 인원 확인 필요",
+      "team": "팀 프로젝트",
       "stack": [
         "Python",
         "pandas",
@@ -905,8 +1081,8 @@
         "TypeScript",
         "ECharts"
       ],
-      "metric": "30일",
-      "metricLabel": "계정 탈퇴가 아닌 경기 미활동을 이탈로 정의",
+      "metric": "0.382",
+      "metricLabel": "중첩 CV PR-AUC (후보 선정 절차, 팀 실험)",
       "goal": "기준일 이전 게임 행동을 분석해 이후 30일 동안 경기 기록이 없을 가능성이 높은 사용자의 위험 순위를 제공하는 서비스입니다.",
       "work": [
         [
@@ -929,7 +1105,9 @@
       "result": [
         "이탈 기준일: 2026.08.01 (개발 날짜가 아닌 모델 기준일).",
         "30일 미활동을 예측 대상으로 정의.",
-        "구체적인 최종 모델 점수 및 개인 기여 기능은 검증 후 추가 예정."
+        "진성 활동 고객 2,381명 중 30일 무경기 363명(15.25%). 15개 후보 조합 비교.",
+        "중첩 CV 후보 선정 절차 PR-AUC 0.382 / ROC-AUC 0.778 / Recall@20% 51.2%. 선택 후보의 탐색 OOF PR-AUC 0.410은 독립 검증 점수가 아님.",
+        "후보 선정 절차의 성능 개선은 확인되지 않았으며 별도 기준일 시간 외 검증, 확률 보정 및 A/B 테스트는 미실시."
       ],
       "operation": "조회용 JSON을 활용하는 대시보드 구현. 실제 배포 URL 및 현재 운영 여부는 확인 필요.",
       "skills": [
@@ -959,6 +1137,10 @@
         [
           "React · TypeScript · ECharts",
           "팀 구현: 분석 및 모델 성능 대시보드"
+        ],
+        [
+          "CatBoost · SHAP · 중첩 CV",
+          "팀 실험에서 33/40/15개 피처와 불균형 처리 5종 비교. 결측치 대체·SHAP 선택·리샘플링은 학습 fold 내 적용."
         ]
       ],
       "architecture": [
@@ -990,9 +1172,9 @@
         ],
         [
           "시점 누수 및 불균형 평가",
-          "기준일 이후 정보를 입력에 포함하면 평가가 과대해질 수 있음",
-          "기준일 전 피처와 이후 라벨을 구분하고 PR-AUC 등을 평가",
-          "검증 기준 확보; 최종 모델 수치는 확인 후 반영"
+          "기준일 이후 정보를 입력에 포함하거나 같은 표본에서 후보 선택과 평가를 수행하면 낙관 편향 위험",
+          "기준일 전후 분리, 학습 fold 내 전처리 및 외부 5-fold/내부 3-fold 중첩 CV",
+          "중첩 CV PR-AUC 0.382. 탐색 OOF 0.410은 독립 성능이 아니며 개선 확정 불가."
         ]
       ],
       "diagramNote": "팀 저장소 기준 전체 서비스 흐름입니다. 세부 개인 담당 범위는 확인 후 구분합니다.",
@@ -1013,6 +1195,10 @@
           [
             "모델 결과 그래프",
             "https://github.com/SKNETWORKS-FAMILY-AICAMP/SKN36-2nd-4Team/blob/main/models/core_reselected_2026-08-01/shap_core_2381_top15.png"
+          ],
+          [
+            "팀 모델 실험 결과 및 한계",
+            "https://github.com/SKNETWORKS-FAMILY-AICAMP/SKN36-2nd-4Team/blob/main/models/core_reselected_2026-08-01/RESULTS.md"
           ]
         ]
       },
@@ -1022,7 +1208,29 @@
         "실제 화면 03",
         "실제 화면 04"
       ],
-      "progress": false
+      "progress": false,
+      "extra": [
+        [
+          "PR #1 · 데이터 수집",
+          "https://github.com/SKNETWORKS-FAMILY-AICAMP/SKN36-2nd-4Team/pull/1",
+          "작성 PR 기록. 세부 코드별 기여 범위는 별도 구분 필요."
+        ],
+        [
+          "PR #2 · 예측 모델",
+          "https://github.com/SKNETWORKS-FAMILY-AICAMP/SKN36-2nd-4Team/pull/2",
+          "작성 PR 기록. 세부 코드별 기여 범위는 별도 구분 필요."
+        ],
+        [
+          "PR #4 · EDA·전처리",
+          "https://github.com/SKNETWORKS-FAMILY-AICAMP/SKN36-2nd-4Team/pull/4",
+          "작성 PR 기록. 세부 코드별 기여 범위는 별도 구분 필요."
+        ],
+        [
+          "PR #5 · 대시보드",
+          "https://github.com/SKNETWORKS-FAMILY-AICAMP/SKN36-2nd-4Team/pull/5",
+          "작성 PR 기록. 세부 코드별 기여 범위는 별도 구분 필요."
+        ]
+      ]
     },
     {
       "id": "safe",
@@ -1035,7 +1243,7 @@
         "백엔드"
       ],
       "desc": "고령운전자 교통사고 및 인구·면허·정책 데이터 통합 분석.",
-      "period": "2026.08.25 README v1.4 작성 · 실제 시작일·종료일 확인 필요",
+      "period": "2026.08.25 README 기록 (전체 개발 기간과 구분)",
       "role": "팀장 · 풀스택 개발 · 데이터 정의·수집·분석",
       "team": "4인",
       "stack": [
