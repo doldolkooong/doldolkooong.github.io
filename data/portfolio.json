@@ -1,8 +1,8 @@
 {
   "profile": {
     "name": "안효원",
-    "role": "Backend · Data Engineer",
-    "intro": "Python 기반 백엔드 API, 데이터 수집·적재 파이프라인, AWS 서비스 배포 및 운영 경험을 정리했습니다. 프로젝트별로 직접 담당한 기능과 구현·검증 기록을 확인할 수 있습니다.",
+    "role": "AI · Backend · Data Engineer",
+    "intro": "LLM·RAG 기반 AI 서비스, Python 백엔드 API, 데이터 파이프라인을 개발하고 AWS 배포 및 운영 데이터를 분석한 경험이 있습니다. 프로젝트별 구현 과정과 검증 결과를 정리했습니다.",
     "gpa": "4.12 / 4.5",
     "github": "https://github.com/doldolkooong",
     "certifications": [
@@ -44,6 +44,18 @@
       ]
     ],
     "skills": [
+      [
+        "AI 서비스 개발",
+        "OpenAI API, Ollama, NPC 대화·게임 상태 연동, AI 모델 서버 REST API 연동"
+      ],
+      [
+        "RAG·검색",
+        "Hybrid RAG, Graph RAG, Qdrant, Neo4j, 근거 및 출처 검증"
+      ],
+      [
+        "AI 평가·안정성",
+        "DEV/HOLDOUT 분리, Recall@K, Precision@K, MRR, NDCG, 의미 검증·재시도·Fallback, P95/P99 지연 분석"
+      ],
       [
         "데이터 처리",
         "Python, pandas, NumPy, SQL, Parquet"
@@ -198,6 +210,14 @@
         [
           "CloudWatch · Nginx · FastAPI Journal · SQLite",
           "공식 운영 기간 필터링, 요청량 가중 오류율, API 분위수, 세션 ID 매칭 및 저장 답변 분석."
+        ],
+        [
+          "AI 응답 검증 및 안정성",
+          "복수 증거 제시 시 의미 검증 실패를 제한적으로 재시도하고, 승인된 증거·진술 공개 정책을 유지하며 생성 실패와 Fallback 로그를 분리했습니다. (PR #580)"
+        ],
+        [
+          "LLM 요청 동시성 제어",
+          "단일 Worker 기반 Admission Control로 실행 슬롯·대기열을 제한하고 동일 세션 중복 대화를 차단했습니다. PR #564 검증은 Mock LLM 기준이며 당시 운영 활성화는 별도 과제였습니다."
         ]
       ],
       "architecture": [
@@ -637,7 +657,7 @@
         ],
         [
           "법률 RAG 평가 체계",
-          "50문항을 DEV 33 / HOLDOUT 17로 분리하고 법령 조·항·호와 계약서 페이지 기준 원문 근거 추적, SHA-256 검증 및 Recall@K·MRR·NDCG 평가 모듈을 구현했습니다. 정식 법률 검토나 운영 승인은 완료되지 않았습니다."
+          "법률 RAG 평가 데이터셋 50문항을 DEV 33문항과 HOLDOUT 17문항으로 분리하고, 법령 조·항·호와 표준계약서 페이지 기준 원문 근거 추적 및 문자 오프셋·SHA-256 검증을 구현했습니다. 청킹 방식에 독립적인 검색 평가 모듈을 구성했습니다. 정식 법률 검토와 운영 승인은 미완료입니다."
         ]
       ],
       "result": [
@@ -682,6 +702,11 @@
           "PR #221 · 법률 RAG 평가",
           "https://github.com/SKNETWORKS-FAMILY-AICAMP/SKN36-FINAL-2TEAM/pull/221",
           "50문항, 원문 근거 추적 및 검색 평가 지표."
+        ],
+        [
+          "PR #183 · 도우미 Supervisor 연동",
+          "https://github.com/SKNETWORKS-FAMILY-AICAMP/SKN36-FINAL-2TEAM/pull/183",
+          "독립 AI 모델 서버와 도우미 챗봇의 백엔드 연동 구조 구현."
         ]
       ],
       "techUsage": [
@@ -720,6 +745,14 @@
         [
           "JSONL · RAG 평가 지표",
           "DEV/HOLDOUT 분리, 원문 범위 기반 검색 평가와 Recall@K, Precision@K, MRR, NDCG 구현."
+        ],
+        [
+          "RAG 평가 · JSONL",
+          "Recall@K, Precision@K, MRR, NDCG, All-hit Rate 구현. 원본 레코드 및 문자 범위 기반 검색 결과 평가, DEV/HOLDOUT 구조적 누수 점검. (PR #221)"
+        ],
+        [
+          "AI 모델 서버 REST API",
+          "추천 챗봇과 도우미 챗봇의 호출 경로를 분리하고 독립 모델 서버의 Supervisor와 연동하는 백엔드 처리 구조를 구현했습니다. (PR #183)"
         ]
       ],
       "architecture": [
