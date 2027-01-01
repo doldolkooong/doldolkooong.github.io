@@ -14,9 +14,11 @@ projectFields.push(
  ['focus','직접 맡은 구성 요소 (구성도와 같은 이름, 한 줄에 하나)','list'],
  ['source','코드 및 스키마 출처 (한 줄에 하나)','list'],
  ['erdNote','ERD 설명 및 범위','textarea'],
+ ['thumbnail','목록 썸네일 (프로젝트의 thumb.jpg 경로 또는 아래 캡처 경로)'],
+ ['thumbnailAlt','목록 썸네일 설명'],
  ['captures','화면 파일 경로 (한 줄에 하나, 예시 screenshots/ship/01.png)','list']
 );
-const profileFields=[['name','이름'],['role','희망 직무 / 제목'],['intro','소개','textarea'],['gpa','학점'],['github','GitHub 프로필 URL','url'],['certifications','취득 자격증','rows',['자격증명','취득일 / 발급기관 / 상태']],['experience','학력·경력 (첫 행에 학점 표시)','rows',['경력명','기간 | 담당 업무']],['learning','준비 중인 자격증','rows',['항목','내용']],['skills','보유 기술','rows',['구분','기술 목록']]];
+const profileFields=[['name','이름'],['role','희망 직무 / 제목'],['intro','소개','textarea'],['gpa','학점'],['github','GitHub 프로필 URL','url'],['blog','개발 블로그 URL','url'],['certifications','취득 자격증','rows',['자격증명','취득일 / 발급기관 / 상태']],['experience','학력·경력 (첫 행에 학점 표시)','rows',['경력명','기간 | 담당 업무']],['learning','준비 중인 자격증','rows',['항목','내용']],['skills','보유 기술','rows',['구분','기술 목록']]];
 function field(obj,[key,label,type='text',cols],parent){
  const box=el('div',{className:'field'}), id='edit-'+key;box.append(el('label',{htmlFor:id,textContent:label}));parent.append(box);
  if(type==='rows'){

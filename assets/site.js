@@ -12,13 +12,23 @@ const tags = items => `<div class="tags">${items.map(x=>`<span>${e(x)}</span>`).
 let profile, projects, filter='전체', activeProject;
 const artIds = new Set(['ship','crime-scene','playmate','escape-home','resident-103','kamp','lol-churn','safe']);
 const cover = p => `<img class="cover" src="assets/${artIds.has(p.id)?p.id:'hero'}.svg" alt="">`;
+const velog = '<svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="1" width="22" height="22" rx="5" fill="#0ca678"/><path d="M5 7.2 10 6l1.9 9.6c1.7-2.2 3.4-4.6 3.4-6 0-.8-.6-1.1-1.6-1.1l.5-1.8c.7-.3 1.4-.5 2.1-.5 1.7 0 2.5.9 2.5 2.2 0 2.1-2.7 6-7.1 10.2H9.4L7.5 9c-.1-.6-.7-.7-2.6-.6Z" fill="white"/></svg>';
+function profiles(header=false){
+  return [[profile.github,'GitHub',github],[profile.blog,header?'Velog':'개발 블로그',velog]]
+    .filter(([url])=>safeURL(url))
+    .map(([url,title,icon])=>`<a class="${header?'profileLink':'btn'}" href="${e(safeURL(url))}" target="_blank" rel="noopener noreferrer" aria-label="${title} 새 탭에서 열기">${icon}<span>${title}</span>${header?arrow(-45):''}</a>`).join('');
+}
+function thumbnail(p){
+  const src=p.thumbnail||p.captures?.[0];
+  return src?`<img class="cover" src="${e(src)}" alt="${e(p.thumbnailAlt||p.screenCaptions[0])}" width="864" height="486" decoding="async">`:cover(p);
+}
 function list(){
   const categories = ['전체',...new Set(projects.flatMap(p=>p.cats).filter(x=>x!=='전체'))];
   const items = projects.filter(p=>filter==='전체'||p.cats.includes(filter));
   $('#count').textContent = items.length;
   $('#filters').innerHTML = categories.map(c=>`<button data-filter="${e(c)}" aria-pressed="${filter===c}">${e(c)}</button>`).join('');
   $('#cards').innerHTML = items.map(p=>`<a class="card" href="#project/${p.id}">
-    <div class="poster">${cover(p)}</div>
+    <div class="poster">${thumbnail(p)}</div>
     <div class="cardcopy"><div class="meta">${e(p.kind)}${p.progress?' · 개발 중':''}</div>
       <h3>${e(p.name)}${arrow(-45)}</h3>
       <div class="owner">담당 · ${e(p.role)}</div><p>${e(p.desc)}</p>
@@ -32,7 +42,7 @@ function home(){
     <h1>${e(profile.name)}<span>.</span></h1>
     <p>${e(profile.intro)}</p>
     <div class="actions"><a class="btn primary" href="#projects">프로젝트 보기 ${arrow(90)}</a>
-    ${profile.github?`<a class="btn" href="${e(safeURL(profile.github))}" target="_blank" rel="noopener noreferrer">${github} GitHub</a>`:''}</div></div>
+    ${profiles()}</div></div>
     <img class="heroart" src="assets/hero.svg" alt="코드가 열린 노트북에 데이터베이스와 분석 그래프가 연결된 그림">
   </div></section>
   <div class="wrap">
@@ -266,9 +276,7 @@ dialog.onclick=event=>{if(event.target===dialog||event.target.closest('.openShot
   try{
     ({profile,projects}=await loadData('data/portfolio.json',preview));
     $('.brand span').textContent=profile.name;
-    $('.github').href=safeURL(profile.github);
-    $('.github').innerHTML=github+' GitHub '+arrow(-45);
-    if(!profile.github)$('.github').remove();
+    $('.profiles').innerHTML=profiles(true);
     $('footer span').textContent='© '+profile.name+' · Portfolio';
     if(preview) document.body.insertAdjacentHTML('afterbegin','<aside>편집본 미리보기 · 공개 사이트에는 반영되지 않습니다.</aside>');
     history.scrollRestoration='manual';

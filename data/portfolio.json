@@ -92,7 +92,8 @@
         "협업·배포",
         "Git, GitHub Actions, Docker, pytest, OIDC"
       ]
-    ]
+    ],
+    "blog": "https://velog.io/@doldolkoong/posts"
   },
   "projects": [
     {
@@ -333,7 +334,9 @@
         "screenshots/ship/02.png",
         "screenshots/ship/03.png"
       ],
-      "physical": false
+      "physical": false,
+      "thumbnail": "screenshots/ship/thumb.jpg",
+      "thumbnailAlt": "선박명 가중치에 따른 기존 모델과 특징 확장 모델의 검증 점수 비교"
     },
     {
       "id": "crime-scene",
@@ -541,7 +544,7 @@
       "ongoing": false,
       "screen": {
         "label": "공개 게임 주소",
-        "note": "첫 세 장은 원본 React 빌드와 FastAPI를 별도 SQLite 세션으로 실행한 화면입니다. 마지막 장은 배포 주소에서 캡처했습니다. 로컬 시연에서는 LLM 호출을 껐습니다.",
+        "note": "시작 화면은 CloudFront 배포 주소에서 캡처했습니다. 나머지는 원본 React 빌드와 FastAPI를 로컬에서 실행한 화면입니다. 면담실에는 원본 시나리오의 인물·증거 규칙을 연결했고 LLM 호출은 껐습니다.",
         "refs": [
           [
             "게임 화면설계서",
@@ -561,7 +564,9 @@
         "졸업앨범에서 등장인물 확인",
         "수사 시작 전 사건 개요와 현장 메모",
         "프롤로그 장면과 대사 진행",
-        "CloudFront에 배포한 게임 시작 화면"
+        "CloudFront에 배포한 게임 시작 화면",
+        "면담실 · 조사 대상과 대화창, 증거 제시 도구",
+        "면담과 동시에 확인할 수 있는 인물 관계도"
       ],
       "progress": false,
       "extra": [
@@ -672,9 +677,13 @@
         "screenshots/crime-scene/01.png",
         "screenshots/crime-scene/02.png",
         "screenshots/crime-scene/03.png",
-        "screenshots/crime-scene/04.png"
+        "screenshots/crime-scene/04.png",
+        "screenshots/crime-scene/05.png",
+        "screenshots/crime-scene/06.png"
       ],
-      "physical": true
+      "physical": true,
+      "thumbnail": "screenshots/crime-scene/thumb.jpg",
+      "thumbnailAlt": "인물 면담실에서 대화와 증거 제시, 인물 관계도를 함께 보는 화면"
     },
     {
       "id": "playmate",
@@ -872,7 +881,7 @@
       "ongoing": false,
       "screen": {
         "label": "운영 배포 주소",
-        "note": "게임 화면 두 장은 프로젝트의 로컬 시연 캡처입니다. 로그인 화면은 playmate.kr에서 직접 확인했습니다.",
+        "note": "게임 화면은 프로젝트의 로컬 시연 캡처입니다. 로그인 화면은 playmate.kr에서 직접 확인했습니다.",
         "refs": [
           [
             "ERD 원본",
@@ -891,7 +900,8 @@
       "screenCaptions": [
         "게임 목록 · 학습 모드와 실시간 코딩 배틀",
         "실시간 코딩 스피드 배틀 · 경기 진입 화면",
-        "운영 도메인 · Discord 로그인"
+        "운영 도메인 · Discord 로그인",
+        "실시간 코딩 스피드 배틀 · 난이도 선택"
       ],
       "progress": false,
       "extra": [
@@ -1013,9 +1023,12 @@
       "captures": [
         "screenshots/playmate/01.jpg",
         "screenshots/playmate/02.jpg",
-        "screenshots/playmate/03.png"
+        "screenshots/playmate/03.png",
+        "screenshots/playmate/04.jpg"
       ],
-      "physical": true
+      "physical": true,
+      "thumbnail": "screenshots/playmate/thumb.jpg",
+      "thumbnailAlt": "실시간 코딩 스피드 배틀의 진행 단계와 난이도 선택"
     },
     {
       "id": "escape-home",
@@ -1340,7 +1353,9 @@
         "screenshots/escape-home/02.png",
         "screenshots/escape-home/03.png"
       ],
-      "physical": true
+      "physical": true,
+      "thumbnail": "screenshots/escape-home/thumb.jpg",
+      "thumbnailAlt": "동네 추천 챗봇이 예산과 생활 조건을 묻는 화면"
     },
     {
       "id": "resident-103",
@@ -1545,7 +1560,9 @@
         "screenshots/resident-103/02.png",
         "screenshots/resident-103/03.png"
       ],
-      "physical": true
+      "physical": true,
+      "thumbnail": "screenshots/resident-103/thumb.jpg",
+      "thumbnailAlt": "204호 거실의 조사 지점과 노트 등 탐색 도구"
     },
     {
       "id": "kamp",
@@ -1780,7 +1797,9 @@
         "screenshots/kamp/02.png",
         "screenshots/kamp/03.png"
       ],
-      "physical": false
+      "physical": false,
+      "thumbnail": "screenshots/kamp/thumb.jpg",
+      "thumbnailAlt": "CN7 내부 검증 성능과 검사 정책별 결과를 비교한 발표 자료"
     },
     {
       "id": "lol-churn",
@@ -2014,7 +2033,9 @@
         "screenshots/lol-churn/01.png",
         "screenshots/lol-churn/02.png"
       ],
-      "physical": false
+      "physical": false,
+      "thumbnail": "screenshots/lol-churn/thumb.jpg",
+      "thumbnailAlt": "사용자 활동 지표와 게임 모드별 차트, 활동 히트맵"
     },
     {
       "id": "safe",
@@ -2159,7 +2180,8 @@
       },
       "screenCaptions": [
         "교통사고 분석 · 65세 이상 인구와 면허 소지자 비교",
-        "SAFER 홈 · 분야별 통계와 정책 관심지역"
+        "SAFER 홈 · 분야별 통계와 정책 관심지역",
+        "고령운전자 사고 · 월별·시간대별 사고 건수 비교"
       ],
       "progress": false,
       "question": "지역별 사고 건수를 어떻게 비교할까?",
@@ -2241,9 +2263,12 @@
       ],
       "captures": [
         "screenshots/safe/01.png",
-        "screenshots/safe/02.png"
+        "screenshots/safe/02.png",
+        "screenshots/safe/03.png"
       ],
-      "physical": false
+      "physical": false,
+      "thumbnail": "screenshots/safe/thumb.jpg",
+      "thumbnailAlt": "고령운전자 월별·시간대별 교통사고 분포를 비교하는 그래프"
     }
   ]
 }

@@ -8,6 +8,7 @@ function validateData(d){
  const f=d.profile; for(const k of ['name','role','intro','gpa','github'])if(!str(f[k]))throw Error('프로필 필드 오류: '+k);
  for(const k of ['certifications','experience','learning','skills'])if(!rows(f[k],2))throw Error('프로필 목록 오류: '+k);
  if(!f.name.trim()||(f.github&&!safeURL(f.github)))throw Error('프로필 이름 또는 GitHub 주소를 확인하세요.');
+ if(f.blog!=null&&(!str(f.blog)||(f.blog&&!safeURL(f.blog))))throw Error('블로그 URL을 확인하세요.');
  const ids=new Set();
  for(const p of d.projects){
   if(!obj(p)||!str(p.id)||! /^[a-z0-9][a-z0-9-]{0,63}$/.test(p.id)||ids.has(p.id))throw Error('프로젝트 ID는 중복되지 않는 영문 소문자·숫자·하이픈이어야 합니다.');ids.add(p.id);
@@ -29,6 +30,8 @@ function validateData(d){
   if(p.links!=null&&(!rows(p.links,4)||p.links.some(([a,b,label])=>a===b||!label.trim()||[a,b].some(i=>!/^[1-9][0-9]*$/.test(i)||!p.entities?.[Number(i)-1]))))throw Error(p.id+' ERD 연결 번호와 관계를 확인하세요.');
   if(p.physical!=null&&typeof p.physical!=='boolean')throw Error(p.id+' ERD 형식 오류');
   if(p.captures?.length>p.screenCaptions.length)throw Error(p.id+' 화면별 설명을 입력하세요.');
+  if(p.thumbnail!=null&&(!str(p.thumbnail)||(p.thumbnail&&p.thumbnail!=='screenshots/'+p.id+'/thumb.jpg'&&!p.captures?.includes(p.thumbnail))))throw Error(p.id+' 썸네일 파일 경로를 확인하세요.');
+  if(p.thumbnailAlt!=null&&!str(p.thumbnailAlt))throw Error(p.id+' 썸네일 설명을 확인하세요.');
   if(p.captures?.some(path=>!path.startsWith('screenshots/'+p.id+'/')||!/^screenshots\/[a-z0-9-]+\/\d\d\.(?:png|jpe?g)$/.test(path)))throw Error(p.id+' 화면 경로 오류');
   if(p.chart?.length&&(p.chart.length<2||p.chart.slice(1).some(x=>!/^.+\|\d+(\.\d+)?$/.test(x)||!(Number(x.split('|')[1])>0))))throw Error(p.id+' 차트는 제목 다음에 항목|양수 형식으로 입력하세요.');
  }
